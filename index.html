@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flanker Task - Arrow Selection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .form-group label {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            min-width: 200px;
+        }
+
+        .form-group input {
+            font-size: 16px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            width: 150px;
+            text-align: center;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+        }
+
+        .button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .button:hover {
+            background-color: #45a049;
+        }
+
+        .button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .instructions {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-left: 4px solid #4CAF50;
+            margin: 20px 0;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .trial-display {
+            text-align: center;
+            margin: 60px 0;
+        }
+
+        .stimulus {
+            font-size: 80px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 40px;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 8px;
+        }
+
+        .fixation {
+            font-size: 40px;
+            color: #333;
+            margin-bottom: 40px;
+            text-align: center;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fixation.green {
+            color: #4CAF50;
+        }
+
+        .fixation.red {
+            color: #f44336;
+        }
+
+        .feedback-text {
+            font-size: 18px;
+            color: #333;
+            margin: 20px 0;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .feedback-text.correct {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        .feedback-text.incorrect {
+            color: #f44336;
+            font-weight: bold;
+        }
+
+        .trial-counter {
+            text-align: center;
+            font-size: 18px;
+            color: #666;
+            margin: 20px 0;
+        }
+
+        .stats-table {
+            width: 100%;
+            margin-top: 30px;
+            border-collapse: collapse;
+        }
+
+        .stats-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .stats-table td:first-child {
+            font-weight: bold;
+            width: 50%;
+        }
+
+        .stats-table td:last-child {
+            text-align: right;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+
+        .export-button {
+            background-color: #2196F3;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        .export-button:hover {
+            background-color: #0b7dda;
+        }
+
+        .error-message {
+            color: #f44336;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .key-instruction {
+            font-size: 16px;
+            color: #666;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page 1: Participant Entry -->
+        <div id="participantPage" class="page active">
+            <div class="page-title">Flanker Task Experiment (Arrows)</div>
+            
+            <div class="instructions">
+                <strong>Welcome to the Flanker Task!</strong><br><br>
+                This experiment measures your ability to focus on a central target arrow while ignoring distracting flanker arrows.
+                You will see arrays of arrows where the center arrow is your target.
+            </div>
+
+            <div class="form-group">
+                <label for="participantNum">Participant Number (3 digits):</label>
+                <input 
+                    type="text" 
+                    id="participantNum" 
+                    placeholder="e.g., 001" 
+                    maxlength="3"
+                    inputmode="numeric"
+                >
+            </div>
+
+            <div id="errorMessage" class="error-message"></div>
+
+            <button class="button" onclick="startExperiment()">Start Experiment</button>
+        </div>
+
+        <!-- Page 2: Instructions -->
+        <div id="instructionsPage" class="page">
+            <div class="page-title">Task Instructions</div>
+            
+            <div class="instructions">
+                <strong>Your Task:</strong><br>
+                You will see arrays of 5 arrows. Focus on the CENTER arrow (your target).<br><br>
+                <strong>Response Rules:</strong><br>
+                • If the CENTER arrow points <strong>LEFT (←)</strong> → Press the <strong>A key</strong><br>
+                • If the CENTER arrow points <strong>RIGHT (→)</strong> → Press the <strong>L key</strong><br><br>
+                <strong>Important:</strong><br>
+                Ignore the flanking arrows (the ones on the sides). Only focus on the center arrow.<br>
+                Respond as quickly and accurately as possible. You have 2 seconds to respond per trial.<br><br>
+                <strong>Trial Types:</strong><br>
+                • <strong>Compatible:</strong> All arrows point the same direction (easier)<br>
+                • <strong>Incompatible:</strong> Center arrow points differently from flankers (harder, requires focus)
+            </div>
+
+            <button class="button" onclick="goToPage('practicePage')">Continue to Practice Trials</button>
+        </div>
+
+        <!-- Page 3: Practice Trials -->
+        <div id="practicePage" class="page">
+            <div class="page-title">Practice Trials</div>
+            <div class="trial-counter" id="practiceCounter">Practice Trial 1 of 5</div>
+            
+            <div class="fixation" id="practiceFixation">+</div>
+            <div class="stimulus" id="practiceStimulus"></div>
+            <div class="key-instruction">Press <strong>A</strong> or <strong>L</strong></div>
+            
+            <div class="feedback-text" id="practiceFeedback"></div>
+            <div id="practiceReminder" class="feedback-text"></div>
+        </div>
+
+        <!-- Page 4: Test Trials -->
+        <div id="testPage" class="page">
+            <div class="page-title">Test Trials</div>
+            <div class="trial-counter" id="testCounter">Test Trial 1 of 50</div>
+            
+            <div class="fixation" id="testFixation">+</div>
+            <div class="stimulus" id="testStimulus"></div>
+            <div class="key-instruction">Press <strong>A</strong> or <strong>L</strong></div>
+            
+            <div class="feedback-text" id="testFeedback"></div>
+            <div id="testReminder" class="feedback-text"></div>
+        </div>
+
+        <!-- Page 5: Results -->
+        <div id="resultsPage" class="page">
+            <div class="page-title">Experiment Complete!</div>
+            
+            <div class="section-title">Performance Summary</div>
+            <table class="stats-table">
+                <tr>
+                    <td>Total Trials Completed:</td>
+                    <td id="totalTrials">0</td>
+                </tr>
+                <tr>
+                    <td>Correct Responses:</td>
+                    <td id="correctResponses">0</td>
+                </tr>
+                <tr>
+                    <td>Accuracy:</td>
+                    <td id="accuracy">0%</td>
+                </tr>
+                <tr>
+                    <td>Average Reaction Time (All):</td>
+                    <td id="avgRT">0 ms</td>
+                </tr>
+                <tr>
+                    <td>Average RT (Compatible):</td>
+                    <td id="avgRTCom">0 ms</td>
+                </tr>
+                <tr>
+                    <td>Average RT (Incompatible):</td>
+                    <td id="avgRTIncom">0 ms</td>
+                </tr>
+                <tr>
+                    <td><strong>Flanker Effect (RT difference):</strong></td>
+                    <td id="flankerEffect">0 ms</td>
+                </tr>
+            </table>
+
+            <div class="section-title">Data Export</div>
+            <button class="button export-button" onclick="exportCSV()">Download Results (CSV)</button>
+            <button class="button" onclick="window.location.reload()">Start New Experiment</button>
+        </div>
+    </div>
+
+    <script>
+        // Arrow stimulus table: Left arrow = 1 (A key), Right arrow = 2 (L key)
+        const stimulusTable = [
+            { stimulus: "← ← ← ← ←", condition: 1, correct: 1 },  // Compatible, all left
+            { stimulus: "← ← ← ← ←", condition: 1, correct: 1 },  // Compatible, all left
+            { stimulus: "← ← → ← ←", condition: 0, correct: 2 },  // Incompatible, center right
+            { stimulus: "← ← → ← ←", condition: 0, correct: 2 },  // Incompatible, center right
+            { stimulus: "→ → ← → →", condition: 0, correct: 1 },  // Incompatible, center left
+            { stimulus: "→ → ← → →", condition: 0, correct: 1 },  // Incompatible, center left
+            { stimulus: "→ → → → →", condition: 1, correct: 2 },  // Compatible, all right
+            { stimulus: "→ → → → →", condition: 1, correct: 2 },  // Compatible, all right
+            { stimulus: "← ← ← ← ←", condition: 1, correct: 1 },  // Compatible, all left
+            { stimulus: "← ← ← ← ←", condition: 1, correct: 1 },  // Compatible, all left
+            { stimulus: "→ → ← → →", condition: 0, correct: 1 },  // Incompatible, center left
+            { stimulus: "→ → ← → →", condition: 0, correct: 1 },  // Incompatible, center left
+            { stimulus: "← ← → ← ←", condition: 1, correct: 2 },  // Compatible, center right
+            { stimulus: "← ← → ← ←", condition: 1, correct: 2 },  // Compatible, center right
+            { stimulus: "→ → → → →", condition: 1, correct: 2 },  // Compatible, all right
+            { stimulus: "→ → → → →", condition: 1, correct: 2 }   // Compatible, all right
+        ];
+
+        // Key mapping: 1 = A key (left), 2 = L key (right)
+        const keyMap = { 'a': 1, 'A': 1, 'l': 2, 'L': 2 };
+        const correctKeyMap = { 1: 'A (←)', 2: 'L (→)' };
+
+        let participantNumber = '';
+        let practiceTrials = [];
+        let testTrials = [];
+        let allTrials = [];
+        let currentTrialIndex = 0;
+        let isTestPhase = false;
+        let responseGiven = false;
+        let trialStartTime = 0;
+
+        function startExperiment() {
+            participantNumber = document.getElementById('participantNum').value;
+            
+            if (!participantNumber || participantNumber.length !== 3 || isNaN(participantNumber)) {
+                document.getElementById('errorMessage').textContent = 'Please enter a valid 3-digit participant number.';
+                return;
+            }
+
+            generateTrials();
+            goToPage('instructionsPage');
+        }
+
+        function generateTrials() {
+            // Generate practice trials (5 trials)
+            practiceTrials = generateTrialSet(5, true);
+            
+            // Generate test trials (50 trials)
+            testTrials = generateTrialSet(50, false);
+        }
+
+        function generateTrialSet(count, isPractice) {
+            const trials = [];
+            for (let i = 0; i < count; i++) {
+                const stimulus = stimulusTable[Math.floor(Math.random() * stimulusTable.length)];
+                trials.push({
+                    index: i + 1,
+                    stimulus: stimulus.stimulus,
+                    condition: stimulus.condition === 1 ? 'Compatible' : 'Incompatible',
+                    correctResponse: stimulus.correct,
+                    isPractice: isPractice,
+                    response: null,
+                    correct: null,
+                    rt: null
+                });
+            }
+            return trials;
+        }
+
+        function goToPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageName).classList.add('active');
+
+            if (pageName === 'practicePage') {
+                currentTrialIndex = 0;
+                isTestPhase = false;
+                presentTrial(practiceTrials);
+            } else if (pageName === 'testPage') {
+                currentTrialIndex = 0;
+                isTestPhase = true;
+                presentTrial(testTrials);
+            }
+        }
+
+        function presentTrial(trials) {
+            if (currentTrialIndex >= trials.length) {
+                if (isTestPhase) {
+                    allTrials = practiceTrials.concat(testTrials);
+                    showResults();
+                } else {
+                    goToPage('testPage');
+                }
+                return;
+            }
+
+            const trial = trials[currentTrialIndex];
+            const pagePrefix = isTestPhase ? 'test' : 'practice';
+            
+            document.getElementById(pagePrefix + 'Counter').textContent = 
+                (isTestPhase ? 'Test' : 'Practice') + ' Trial ' + (currentTrialIndex + 1) + ' of ' + trials.length;
+
+            // Show fixation
+            document.getElementById(pagePrefix + 'Fixation').textContent = '+';
+            document.getElementById(pagePrefix + 'Fixation').className = 'fixation';
+            document.getElementById(pagePrefix + 'Stimulus').textContent = '';
+            document.getElementById(pagePrefix + 'Feedback').textContent = '';
+            document.getElementById(pagePrefix + 'Reminder').innerHTML = '';
+            responseGiven = false;
+
+            setTimeout(() => {
+                document.getElementById(pagePrefix + 'Stimulus').textContent = trial.stimulus;
+                trialStartTime = Date.now();
+                
+                // Add timeout handling
+                const timeoutId = setTimeout(() => {
+                    if (!responseGiven) {
+                        trial.response = null;
+                        trial.correct = false;
+                        trial.rt = 2000;
+                        showFeedback(trial, trials, pagePrefix, true);
+                    }
+                }, 2000);
+
+                // Listen for key response
+                const handleKeyPress = (e) => {
+                    if (responseGiven) return;
+                    
+                    const response = keyMap[e.key];
+                    if (!response) return;
+
+                    e.preventDefault();
+                    clearTimeout(timeoutId);
+                    responseGiven = true;
+
+                    trial.rt = Date.now() - trialStartTime;
+                    trial.response = response;
+                    trial.correct = (response === trial.correctResponse);
+
+                    document.removeEventListener('keydown', handleKeyPress);
+                    showFeedback(trial, trials, pagePrefix, false);
+                };
+
+                document.addEventListener('keydown', handleKeyPress);
+            }, 500);
+        }
+
+        function showFeedback(trial, trials, pagePrefix, isTimeout) {
+            const feedbackEl = document.getElementById(pagePrefix + 'Feedback');
+            const reminderEl = document.getElementById(pagePrefix + 'Reminder');
+            const fixationEl = document.getElementById(pagePrefix + 'Fixation');
+
+            if (trial.correct) {
+                feedbackEl.textContent = '✓ Correct!';
+                feedbackEl.className = 'feedback-text correct';
+                fixationEl.textContent = '✓';
+                fixationEl.className = 'fixation green';
+            } else if (isTimeout) {
+                feedbackEl.textContent = '✗ You responded too slowly. Respond within 2 seconds.';
+                feedbackEl.className = 'feedback-text incorrect';
+                fixationEl.textContent = '✗';
+                fixationEl.className = 'fixation red';
+                reminderEl.innerHTML = 
+                    'If the center arrow points <strong>LEFT (←)</strong>, press the <strong>A key</strong><br>' +
+                    'If the center arrow points <strong>RIGHT (→)</strong>, press the <strong>L key</strong>';
+            } else {
+                feedbackEl.textContent = '✗ You pressed the wrong key.';
+                feedbackEl.className = 'feedback-text incorrect';
+                fixationEl.textContent = '✗';
+                fixationEl.className = 'fixation red';
+                reminderEl.innerHTML = 
+                    'If the center arrow points <strong>LEFT (←)</strong>, press the <strong>A key</strong><br>' +
+                    'If the center arrow points <strong>RIGHT (→)</strong>, press the <strong>L key</strong>';
+            }
+
+            setTimeout(() => {
+                currentTrialIndex++;
+                presentTrial(trials);
+            }, isTimeout || !trial.correct ? 2500 : 1150);
+        }
+
+        function showResults() {
+            const stats = calculateStats();
+            
+            document.getElementById('totalTrials').textContent = stats.totalTrials;
+            document.getElementById('correctResponses').textContent = stats.correctCount;
+            document.getElementById('accuracy').textContent = stats.accuracy.toFixed(1) + '%';
+            document.getElementById('avgRT').textContent = stats.avgRT.toFixed(0) + ' ms';
+            document.getElementById('avgRTCom').textContent = stats.avgRTCom.toFixed(0) + ' ms';
+            document.getElementById('avgRTIncom').textContent = stats.avgRTIncom.toFixed(0) + ' ms';
+            document.getElementById('flankerEffect').textContent = (stats.avgRTIncom - stats.avgRTCom).toFixed(0) + ' ms';
+
+            goToPage('resultsPage');
+        }
+
+        function calculateStats() {
+            const testTrialsOnly = allTrials.filter(t => !t.isPractice && t.correct !== null);
+            const correctTrials = testTrialsOnly.filter(t => t.correct === true);
+            const compatibleTrials = testTrialsOnly.filter(t => t.condition === 'Compatible' && t.correct === true);
+            const incompatibleTrials = testTrialsOnly.filter(t => t.condition === 'Incompatible' && t.correct === true);
+
+            const avgRTCom = compatibleTrials.length > 0 
+                ? compatibleTrials.reduce((sum, t) => sum + t.rt, 0) / compatibleTrials.length 
+                : 0;
+
+            const avgRTIncom = incompatibleTrials.length > 0 
+                ? incompatibleTrials.reduce((sum, t) => sum + t.rt, 0) / incompatibleTrials.length 
+                : 0;
+
+            const avgRT = testTrialsOnly.length > 0
+                ? testTrialsOnly.reduce((sum, t) => sum + t.rt, 0) / testTrialsOnly.length
+                : 0;
+
+            return {
+                totalTrials: testTrialsOnly.length,
+                correctCount: correctTrials.length,
+                accuracy: testTrialsOnly.length > 0 ? (correctTrials.length / testTrialsOnly.length) * 100 : 0,
+                avgRT: avgRT,
+                avgRTCom: avgRTCom,
+                avgRTIncom: avgRTIncom
+            };
+        }
+
+        function exportCSV() {
+            let csv = 'Participant Number,Trial Number,Trial Type,Stimulus,Condition,Correct Response,Actual Response,Correct,Reaction Time (ms)\n';
+
+            allTrials.forEach((trial, index) => {
+                const trialType = trial.isPractice ? 'Practice' : 'Test';
+                const actualResponse = trial.response ? correctKeyMap[trial.response] : 'No Response';
+                const correctResponse = correctKeyMap[trial.correctResponse];
+                const isCorrect = trial.correct === true ? 'Yes' : (trial.correct === false ? 'No' : 'Timeout');
+                
+                csv += `${participantNumber},${index + 1},${trialType},${trial.stimulus},${trial.condition},${correctResponse},${actualResponse},${isCorrect},${trial.rt}\n`;
+            });
+
+            // Create download
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Flanker_Task_Arrows_P${participantNumber}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+    </script>
+</body>
+</html>
