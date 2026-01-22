@@ -237,6 +237,26 @@
             color: #2e7d32;
             text-align: center;
         }
+
+        .ready-prompt {
+            background-color: #fff3cd;
+            padding: 30px;
+            border-left: 4px solid #ffc107;
+            margin: 40px 0;
+            font-size: 24px;
+            font-weight: bold;
+            line-height: 1.8;
+            color: #856404;
+            text-align: center;
+        }
+
+        .spacebar-instruction {
+            font-size: 18px;
+            color: #666;
+            text-align: center;
+            margin-top: 30px;
+            font-style: italic;
+        }
     </style>
 </head>
 <body>
@@ -313,10 +333,33 @@
                 Remember to stay focused on the CENTER arrow and respond as quickly and accurately as possible.
             </div>
 
-            <button class="button" onclick="goToPage('testInstructionsPage')">Continue to Actual Experiment</button>
+            <button class="button" onclick="goToPage('readyCheckPage')">Continue to Actual Experiment</button>
         </div>
 
-        <!-- Page 5: Test Instructions -->
+        <!-- Page 5: Ready Check -->
+        <div id="readyCheckPage" class="page">
+            <div class="page-title">Ready for the Actual Experiment?</div>
+            
+            <div class="instructions">
+                <strong>Final Reminders Before You Begin:</strong><br><br>
+                • Focus on the <strong>CENTER arrow only</strong><br>
+                • Ignore the flanking arrows on the sides<br>
+                • You have <strong>2 seconds</strong> to respond to each stimulus<br>
+                • The experiment will take approximately <strong>5-10 minutes</strong><br>
+                • Press <strong>A</strong> for left arrows (←)<br>
+                • Press <strong>L</strong> for right arrows (→)<br>
+            </div>
+
+            <div class="ready-prompt">
+                Are you ready to begin?
+            </div>
+
+            <div class="spacebar-instruction">
+                Press the <strong>SPACEBAR</strong> to start the experiment
+            </div>
+        </div>
+
+        <!-- Page 6: Test Instructions -->
         <div id="testInstructionsPage" class="page">
             <div class="page-title">Actual Experiment Instructions</div>
             
@@ -335,7 +378,7 @@
             <button class="button" onclick="goToPage('testPage')">Start Experiment</button>
         </div>
 
-        <!-- Page 6: Test Trials -->
+        <!-- Page 7: Test Trials -->
         <div id="testPage" class="page">
             <div class="page-title">Test Trials</div>
             <div class="trial-counter" id="testCounter">Test Trial 1 of 50</div>
@@ -348,7 +391,7 @@
             <div id="testReminder" class="feedback-text"></div>
         </div>
 
-        <!-- Page 7: Results -->
+        <!-- Page 8: Results -->
         <div id="resultsPage" class="page">
             <div class="page-title">Experiment Complete!</div>
             
@@ -393,25 +436,24 @@
     <script>
         // Arrow stimulus table: Left arrow = 1 (A key), Right arrow = 2 (L key)
         const stimulusTable = [
-            { stimulus: "← ← ← ← ←", condition: 1, correct: 1 },  // Compatible, all left
-            { stimulus: "← ← ← ← ←", condition: 1, correct: 1 },  // Compatible, all left
-            { stimulus: "← ← → ← ←", condition: 0, correct: 2 },  // Incompatible, center right
-            { stimulus: "← ← → ← ←", condition: 0, correct: 2 },  // Incompatible, center right
-            { stimulus: "→ → ← → →", condition: 0, correct: 1 },  // Incompatible, center left
-            { stimulus: "→ → ← → →", condition: 0, correct: 1 },  // Incompatible, center left
-            { stimulus: "→ → → → →", condition: 1, correct: 2 },  // Compatible, all right
-            { stimulus: "→ → → → →", condition: 1, correct: 2 },  // Compatible, all right
-            { stimulus: "← ← ← ← ←", condition: 1, correct: 1 },  // Compatible, all left
-            { stimulus: "← ← ← ← ←", condition: 1, correct: 1 },  // Compatible, all left
-            { stimulus: "→ → ← → →", condition: 0, correct: 1 },  // Incompatible, center left
-            { stimulus: "→ → ← → →", condition: 0, correct: 1 },  // Incompatible, center left
-            { stimulus: "← ← → ← ←", condition: 1, correct: 2 },  // Compatible, center right
-            { stimulus: "← ← → ← ←", condition: 1, correct: 2 },  // Compatible, center right
-            { stimulus: "→ → → → →", condition: 1, correct: 2 },  // Compatible, all right
-            { stimulus: "→ → → → →", condition: 1, correct: 2 }   // Compatible, all right
+            { stimulus: "← ← ← ← ←", condition: 1, correct: 1 },
+            { stimulus: "← ← ← ← ←", condition: 1, correct: 1 },
+            { stimulus: "← ← → ← ←", condition: 0, correct: 2 },
+            { stimulus: "← ← → ← ←", condition: 0, correct: 2 },
+            { stimulus: "→ → ← → →", condition: 0, correct: 1 },
+            { stimulus: "→ → ← → →", condition: 0, correct: 1 },
+            { stimulus: "→ → → → →", condition: 1, correct: 2 },
+            { stimulus: "→ → → → →", condition: 1, correct: 2 },
+            { stimulus: "← ← ← ← ←", condition: 1, correct: 1 },
+            { stimulus: "← ← ← ← ←", condition: 1, correct: 1 },
+            { stimulus: "→ → ← → →", condition: 0, correct: 1 },
+            { stimulus: "→ → ← → →", condition: 0, correct: 1 },
+            { stimulus: "← ← → ← ←", condition: 1, correct: 2 },
+            { stimulus: "← ← → ← ←", condition: 1, correct: 2 },
+            { stimulus: "→ → → → →", condition: 1, correct: 2 },
+            { stimulus: "→ → → → →", condition: 1, correct: 2 }
         ];
 
-        // Key mapping: 1 = A key (left), 2 = L key (right)
         const keyMap = { 'a': 1, 'A': 1, 'l': 2, 'L': 2 };
         const correctKeyMap = { 1: 'A (←)', 2: 'L (→)' };
 
@@ -423,6 +465,7 @@
         let isTestPhase = false;
         let responseGiven = false;
         let trialStartTime = 0;
+        let readyCheckActive = false;
 
         function startExperiment() {
             participantNumber = document.getElementById('participantNum').value;
@@ -437,10 +480,7 @@
         }
 
         function generateTrials() {
-            // Generate practice trials (5 trials)
             practiceTrials = generateTrialSet(5, true);
-            
-            // Generate test trials (50 trials)
             testTrials = generateTrialSet(50, false);
         }
 
@@ -469,12 +509,28 @@
             if (pageName === 'practicePage') {
                 currentTrialIndex = 0;
                 isTestPhase = false;
+                readyCheckActive = false;
                 presentTrial(practiceTrials);
+            } else if (pageName === 'readyCheckPage') {
+                readyCheckActive = true;
+                setupReadyCheck();
             } else if (pageName === 'testPage') {
                 currentTrialIndex = 0;
                 isTestPhase = true;
+                readyCheckActive = false;
                 presentTrial(testTrials);
             }
+        }
+
+        function setupReadyCheck() {
+            const handleSpaceBar = (e) => {
+                if (readyCheckActive && e.code === 'Space') {
+                    e.preventDefault();
+                    document.removeEventListener('keydown', handleSpaceBar);
+                    goToPage('testPage');
+                }
+            };
+            document.addEventListener('keydown', handleSpaceBar);
         }
 
         function presentTrial(trials) {
@@ -494,7 +550,6 @@
             document.getElementById(pagePrefix + 'Counter').textContent = 
                 (isTestPhase ? 'Test' : 'Practice') + ' Trial ' + (currentTrialIndex + 1) + ' of ' + trials.length;
 
-            // Show fixation
             document.getElementById(pagePrefix + 'Fixation').textContent = '+';
             document.getElementById(pagePrefix + 'Fixation').className = 'fixation';
             document.getElementById(pagePrefix + 'Stimulus').textContent = '';
@@ -506,7 +561,6 @@
                 document.getElementById(pagePrefix + 'Stimulus').textContent = trial.stimulus;
                 trialStartTime = Date.now();
                 
-                // Add timeout handling
                 const timeoutId = setTimeout(() => {
                     if (!responseGiven) {
                         trial.response = null;
@@ -516,7 +570,6 @@
                     }
                 }, 2000);
 
-                // Listen for key response
                 const handleKeyPress = (e) => {
                     if (responseGiven) return;
                     
@@ -627,7 +680,6 @@
                 csv += `${participantNumber},${index + 1},${trialType},${trial.stimulus},${trial.condition},${correctResponse},${actualResponse},${isCorrect},${trial.rt}\n`;
             });
 
-            // Create download
             const blob = new Blob([csv], { type: 'text/csv' });
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
