@@ -226,6 +226,17 @@
             text-align: center;
             margin-top: 20px;
         }
+
+        .completion-message {
+            background-color: #e8f5e9;
+            padding: 20px;
+            border-left: 4px solid #4CAF50;
+            margin: 20px 0;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #2e7d32;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
@@ -256,11 +267,13 @@
             <button class="button" onclick="startExperiment()">Start Experiment</button>
         </div>
 
-        <!-- Page 2: Instructions -->
-        <div id="instructionsPage" class="page">
-            <div class="page-title">Task Instructions</div>
+        <!-- Page 2: Practice Instructions -->
+        <div id="practiceInstructionsPage" class="page">
+            <div class="page-title">Practice Instructions</div>
             
             <div class="instructions">
+                <strong>Welcome to Practice Trials!</strong><br><br>
+                Before starting the actual experiment, you will complete 5 practice trials to familiarize yourself with the task.<br><br>
                 <strong>Your Task:</strong><br>
                 You will see arrays of 5 arrows. Focus on the CENTER arrow (your target).<br><br>
                 <strong>Response Rules:</strong><br>
@@ -274,7 +287,7 @@
                 • <strong>Incompatible:</strong> Center arrow points differently from flankers (harder, requires focus)
             </div>
 
-            <button class="button" onclick="goToPage('practicePage')">Continue to Practice Trials</button>
+            <button class="button" onclick="goToPage('practicePage')">Start Practice Trials</button>
         </div>
 
         <!-- Page 3: Practice Trials -->
@@ -290,7 +303,39 @@
             <div id="practiceReminder" class="feedback-text"></div>
         </div>
 
-        <!-- Page 4: Test Trials -->
+        <!-- Page 4: Practice Complete -->
+        <div id="practiceCompletePage" class="page">
+            <div class="page-title">Practice Complete!</div>
+            
+            <div class="completion-message">
+                <strong>Excellent!</strong> You have finished the practice trials.<br><br>
+                You are now ready to begin the actual experiment with 50 trials.<br>
+                Remember to stay focused on the CENTER arrow and respond as quickly and accurately as possible.
+            </div>
+
+            <button class="button" onclick="goToPage('testInstructionsPage')">Continue to Actual Experiment</button>
+        </div>
+
+        <!-- Page 5: Test Instructions -->
+        <div id="testInstructionsPage" class="page">
+            <div class="page-title">Actual Experiment Instructions</div>
+            
+            <div class="instructions">
+                <strong>Ready for the Actual Experiment!</strong><br><br>
+                You are about to begin the main experiment with 50 trials.<br><br>
+                <strong>Task Reminder:</strong><br>
+                • If the CENTER arrow points <strong>LEFT (←)</strong> → Press the <strong>A key</strong><br>
+                • If the CENTER arrow points <strong>RIGHT (→)</strong> → Press the <strong>L key</strong><br><br>
+                <strong>Important:</strong><br>
+                Ignore the flanking arrows. Only focus on the center arrow.<br>
+                Respond as quickly and accurately as possible. You have 2 seconds to respond per trial.<br><br>
+                This experiment will take approximately 5-10 minutes to complete.
+            </div>
+
+            <button class="button" onclick="goToPage('testPage')">Start Experiment</button>
+        </div>
+
+        <!-- Page 6: Test Trials -->
         <div id="testPage" class="page">
             <div class="page-title">Test Trials</div>
             <div class="trial-counter" id="testCounter">Test Trial 1 of 50</div>
@@ -303,7 +348,7 @@
             <div id="testReminder" class="feedback-text"></div>
         </div>
 
-        <!-- Page 5: Results -->
+        <!-- Page 7: Results -->
         <div id="resultsPage" class="page">
             <div class="page-title">Experiment Complete!</div>
             
@@ -388,7 +433,7 @@
             }
 
             generateTrials();
-            goToPage('instructionsPage');
+            goToPage('practiceInstructionsPage');
         }
 
         function generateTrials() {
@@ -438,7 +483,7 @@
                     allTrials = practiceTrials.concat(testTrials);
                     showResults();
                 } else {
-                    goToPage('testPage');
+                    goToPage('practiceCompletePage');
                 }
                 return;
             }
